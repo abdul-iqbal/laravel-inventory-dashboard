@@ -17,7 +17,7 @@ class UpdateProductRequest extends FormRequest
         return [
             'sku' => ['sometimes', 'string', 'max:64', Rule::unique('products', 'sku')->ignore($this->route('product'))],
             'name' => ['sometimes', 'string', 'max:160'],
-            'quantity' => ['sometimes', 'integer', 'min:0'],
+            'quantity' => ['prohibited'],
             'reorder_level' => ['sometimes', 'integer', 'min:0'],
         ];
     }

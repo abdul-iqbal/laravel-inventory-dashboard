@@ -26,6 +26,8 @@ php artisan serve
 
 Send the configured `PORTFOLIO_API_KEY` as `X-API-Key`. Request `GET /api/v1/products?low_stock=1` to retrieve items at or below their reorder level. Use `POST /api/v1/products/{product}/adjust-stock` with a non-zero `change` and a `reason` to apply a controlled adjustment.
 
+After creation, quantity changes are accepted only through the stock-adjustment endpoint so that every accepted change produces a movement record.
+
 ## Verification
 
 ```bash

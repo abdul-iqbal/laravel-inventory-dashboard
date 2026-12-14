@@ -70,6 +70,20 @@ class ProductApiTest extends TestCase
         $this->assertDatabaseCount('stock_movements', 1);
     }
 
+    public function test_quantity_cannot_bypass_the_stock_movement_workflow(): void
+    {
+        $product = Product::create($this->payload(['quantity' => 5]));
+
+        $this->patchJson("/api/v1/products/{$product->id}", [
+            'quantity' => 99,
+        ], self::HEADERS)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('quantity');
+
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'quantity' => 5]);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
     private function payload(array $overrides = []): array
     {
         return array_merge([
