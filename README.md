@@ -10,7 +10,7 @@ A client-safe Laravel 13 inventory API demonstrating versioned routing, API-key 
 - Versioned REST API with Form Requests and API Resources
 - API-key authentication and rate limiting
 - Low-stock reporting using a database-level column comparison
-- Transactional stock adjustments with row locking and negative-stock protection
+- Transactional stock adjustments with row locking, negative-stock protection, and a durable movement record
 - Feature tests and CI formatting checks
 
 ## Quick start
@@ -35,4 +35,4 @@ vendor/bin/pint --test
 
 ## Scope note
 
-Original, client-safe showcase code only; no confidential client assets or credentials are included. A production inventory system would also persist an immutable stock-movement ledger, use scoped identity tokens and authorization policies, and apply database-specific concurrency tests.
+Original, client-safe showcase code only; no confidential client assets or credentials are included. The movement records are not exposed through mutation endpoints, but a production inventory system would additionally enforce immutability at the database boundary, use scoped identity tokens and authorization policies, and apply database-specific concurrency tests.

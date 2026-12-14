@@ -54,12 +54,20 @@ class ProductApiTest extends TestCase
             'reason' => 'Order allocation',
         ], self::HEADERS)->assertOk()->assertJsonPath('data.quantity', 2);
 
+        $this->assertDatabaseHas('stock_movements', [
+            'product_id' => $product->id,
+            'change' => -3,
+            'reason' => 'Order allocation',
+            'resulting_quantity' => 2,
+        ]);
+
         $this->postJson("/api/v1/products/{$product->id}/adjust-stock", [
             'change' => -3,
             'reason' => 'Invalid allocation',
         ], self::HEADERS)->assertConflict();
 
         $this->assertDatabaseHas('products', ['id' => $product->id, 'quantity' => 2]);
+        $this->assertDatabaseCount('stock_movements', 1);
     }
 
     private function payload(array $overrides = []): array
