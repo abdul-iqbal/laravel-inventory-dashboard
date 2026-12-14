@@ -1,5 +1,7 @@
 # Laravel Inventory Dashboard API
 
+[![Tests](https://github.com/abdul-iqbal/laravel-inventory-dashboard/actions/workflows/tests.yml/badge.svg)](https://github.com/abdul-iqbal/laravel-inventory-dashboard/actions/workflows/tests.yml)
+
 A client-safe Laravel 13 inventory API demonstrating versioned routing, API-key authentication, controlled serialization, low-stock reporting, and transactional stock adjustments.
 
 **Status:** runnable engineering sample using synthetic data.
@@ -28,6 +30,8 @@ Send the configured `PORTFOLIO_API_KEY` as `X-API-Key`. Request `GET /api/v1/pro
 
 After creation, quantity changes are accepted only through the stock-adjustment endpoint so that every accepted change produces a movement record.
 
+The machine-readable API contract is available in [`docs/openapi.yaml`](docs/openapi.yaml).
+
 ## Verification
 
 ```bash
@@ -38,3 +42,7 @@ vendor/bin/pint --test
 ## Scope note
 
 Original, client-safe showcase code only; no confidential client assets or credentials are included. The movement records are not exposed through mutation endpoints, but a production inventory system would additionally enforce immutability at the database boundary, use scoped identity tokens and authorization policies, and apply database-specific concurrency tests.
+
+## License and security
+
+The sample code is available under the [MIT License](LICENSE). Please report suspected vulnerabilities using the [security policy](SECURITY.md).
