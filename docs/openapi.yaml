@@ -1,0 +1,178 @@
+openapi: 3.1.0
+info:
+  title: Laravel Inventory API
+  version: 1.0.0
+  description: Inventory API with low-stock reporting and audited quantity adjustments.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://127.0.0.1:8000
+security:
+  - ApiKey: []
+paths:
+  /api/v1/products:
+    get:
+      operationId: listProducts
+      summary: List products
+      parameters:
+        - name: low_stock
+          in: query
+          schema: { type: boolean }
+      responses:
+        '200':
+          description: Paginated product collection with low-stock summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, summary]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Product' }
+                  summary:
+                    type: object
+                    properties:
+                      low_stock_count: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      operationId: createProduct
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductInput' }
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductEnvelope' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/products/{product}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      operationId: getProduct
+      summary: Retrieve a product
+      responses:
+        '200':
+          description: Product resource
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: updateProduct
+      summary: Update product metadata
+      description: Quantity is prohibited here and must use the adjustment endpoint.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductUpdate' }
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductEnvelope' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/products/{product}/adjust-stock:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    post:
+      operationId: adjustProductStock
+      summary: Apply an audited stock adjustment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [change, reason]
+              properties:
+                change: { type: integer, not: { const: 0 } }
+                reason: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          description: Adjustment applied and movement recorded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductEnvelope' }
+        '409':
+          description: Adjustment would reduce stock below zero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  parameters:
+    ProductId:
+      name: product
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    ProductInput:
+      type: object
+      additionalProperties: false
+      required: [sku, name, quantity, reorder_level]
+      properties:
+        sku: { type: string, maxLength: 64 }
+        name: { type: string, maxLength: 160 }
+        quantity: { type: integer, minimum: 0 }
+        reorder_level: { type: integer, minimum: 0 }
+    ProductUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        sku: { type: string, maxLength: 64 }
+        name: { type: string, maxLength: 160 }
+        reorder_level: { type: integer, minimum: 0 }
+    Product:
+      type: object
+      required: [id, sku, name, quantity, reorder_level, low_stock, updated_at]
+      properties:
+        id: { type: integer }
+        sku: { type: string }
+        name: { type: string }
+        quantity: { type: integer, minimum: 0 }
+        reorder_level: { type: integer, minimum: 0 }
+        low_stock: { type: boolean }
+        updated_at: { type: string, format: date-time }
+    ProductEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/Product' }
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+  responses:
+    Unauthenticated:
+      description: Missing or invalid API key
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
